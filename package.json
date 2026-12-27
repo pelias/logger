@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "pelias-config": "^7.0.0",
-    "winston": "^2.4.5"
+    "winston": "^3.19.0"
   },
   "scripts": {
     "units": "node test/units.js",
