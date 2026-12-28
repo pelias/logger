@@ -59,7 +59,12 @@ function consoleFormat( name ){
         output += info.timestamp + ' - ';
       }
 
-      output += info.level + ': [' + info.label + '] ' + info.message;
+      var message = '';
+      if( info.message !== undefined ){
+        message = typeof info.message === 'string' ? info.message : util.inspect( info.message );
+      }
+
+      output += info.level + ': [' + info.label + ']' + ( message.length > 0 ? ' ' + message : '' );
       return output + formatMetadata( info );
     }));
   }

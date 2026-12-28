@@ -151,3 +151,24 @@ test( 'custom loggerOpts are passed through to winston', function(){
   assert.deepEqual( lines( result.stdout ), [ 'debug|custom|custom debug' ] );
   assert.deepEqual( lines( result.stderr ), [ 'error|custom|custom error' ] );
 });
+
+test( 'non-string, circular, and empty log entries format cleanly', function(){
+  var script = [
+    'var logger = require( process.argv[1] ).get( \'test-label\' );',
+    'var cyclic = { a: 1 }; cyclic.self = cyclic;',
+    'logger.info( { onlyMeta: \'ok\' } );',
+    'logger.info( { message: cyclic } );',
+    'logger.info( \'with cyclic\', { data: cyclic } );',
+    'logger.info();'
+  ].join( '\n' );
+  var result = runLogger( { logger: { timestamp: false, colorize: false } }, script );
+  var stdout = lines( result.stdout );
+
+  assert.equal( result.status, 0, result.stderr );
+  assert.equal( stdout.length, 4 );
+  assert.equal( stdout[0], 'info: [test-label] { onlyMeta: \'ok\' }' );
+  assert.equal( stdout[1].indexOf( '[object Object]' ), -1 );
+  assert.match( stdout[1], /Circular/ );
+  assert.match( stdout[2], /with cyclic data=.*Circular/ );
+  assert.equal( stdout[3], 'info: [test-label]' );
+});
