@@ -39,7 +39,7 @@ Retrieve a logger with a specific name or, if none is found, create a new one.
 
   * `name`: the name to search for/assign to the logger
   * `loggerOpts`: if a new logger has to be created, the options to pass to
-    [`winston.Logger()`](https://github.com/winstonjs/winston#instantiating-your-own-logger)
+    [`winston.createLogger()`](https://github.com/winstonjs/winston#instantiating-your-own-logger)
 
 ##### `winston`
 The winston package is exposed via this option, to provide access to any items needed in custom `loggerOpts` passed to
@@ -50,10 +50,13 @@ The winston package is exposed via this option, to provide access to any items n
 var peliasLogger = require( 'pelias-logger' );
 var logger1 = peliasLogger.get( 'logger1' );
 var logger2 = peliasLogger.get( 'logger2', {
+	format: peliasLogger.winston.format.combine(
+		peliasLogger.winston.format.timestamp(),
+		peliasLogger.winston.format.json()
+	),
 	transports: [
 		new peliasLogger.winston.transports.File( {
-			filename: 'output.txt',
-			timestamp: true
+			filename: 'output.txt'
 		})
 	]
 });
